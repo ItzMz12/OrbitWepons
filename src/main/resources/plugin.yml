@@ -1,0 +1,6 @@
+name: OrbitWepons
+version: 1.0.0
+main: com.orbit.orbitwepons.OrbitWepons
+api-version: '1.21'
+description: Five unique textured weapons, each forged once through a ritual.
+author: YourName
