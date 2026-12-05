@@ -212,3 +212,78 @@ public class OrbitWepons extends JavaPlugin implements Listener {
             }
         }.runTaskTimer(this, 0L, 1L);
         }
+        // ---------- Right-click abilities ----------
+
+    @EventHandler
+    public void onUse(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+
+        Weapon w = getWeapon(e.getItem());
+        if (w == null) return;
+        e.setCancelled(true);
+
+        Player p = e.getPlayer();
+        long now = System.currentTimeMillis();
+        Map<Weapon, Long> mine = cooldowns.computeIfAbsent(p.getUniqueId(), k -> new HashMap<>());
+        long readyAt = mine.getOrDefault(w, 0L);
+
+        if (now < readyAt) {
+            long secs = (readyAt - now + 999) / 1000;
+            p.sendMessage(ChatColor.RED + w.displayName + " is recharging (" + secs + "s).");
+            return;
+        }
+
+        mine.put(w, now + w.cooldown * 1000L);
+        useAbility(w, p);
+    }
+
+    private void useAbility(Weapon w, Player p) {
+        World world = p.getWorld();
+        Location eye = p.getEyeLocation();
+        Vector dir = eye.getDirection();
+
+        switch (w) {
+            case SOLAR_BLADE -> {
+                for (LivingEntity le : nearbyEnemies(p, 6)) {
+                    le.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 100, 0));
+                }
+                p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 120, 1));
+                world.spawnParticle(Particle.FLASH, p.getLocation().add(0, 1, 0), 1);
+                world.spawnParticle(Particle.END_ROD, p.getLocation().add(0, 1, 0), 80, 3, 1, 3, 0.05);
+                p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.5f);
+            }
+
+            case VOID_SCYTHE -> {
+                for (LivingEntity le : nearbyEnemies(p, 8)) {
+                    Vector pull = p.getLocation().toVector()
+                            .subtract(le.getLocation().toVector()).normalize().multiply(1.2);
+                    pull.setY(0.4);
+                    le.setVelocity(pull);
+                    le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 1));
+                }
+                world.spawnParticle(Particle.PORTAL, p.getLocation().add(0, 1, 0), 150, 3, 1, 3, 0.5);
+                p.playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.5f);
+            }
+
+            case THUNDER_HAMMER -> {
+                RayTraceResult hit = world.rayTrace(eye, dir, 30, FluidCollisionMode.NEVER,
+                        true, 0.2, en -> en != p);
+                Location target = (hit != null)
+                        ? hit.getHitPosition().toLocation(world)
+                        : eye.clone().add(dir.clone().multiply(30));
+                world.strikeLightning(target);
+                world.spawnParticle(Particle.ELECTRIC_SPARK, target, 60, 1, 1, 1, 0.2);
+            }
+
+            case FROST_BOW -> {
+                RayTraceResult hit = world.rayTraceEntities(eye, dir, 25,
+                        en -> en instanceof LivingEntity && en != p);
+                if (hit == null || !(hit.getHitEntity() instanceof LivingEntity target)) {
+                    p.sendMessage(ChatColor.AQUA + "No target in your sights.");
+                    return;
+                }
+                target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 3));
+                target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0));
+                world.spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 1, 0), 100, 0.5, 1, 0.5, 0.05);
+                p.p
