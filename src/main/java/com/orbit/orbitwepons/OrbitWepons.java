@@ -285,7 +285,8 @@ public class OrbitWepons extends JavaPlugin implements Listener {
                 }
                 target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 3));
                 target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0));
-                world.spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 1, 0), 100, 0.5, 1, 0.5, 0.05);                p.playSound(target.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.8f);
+                world.spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 1, 0), 100, 0.5, 1, 0.5, 0.05); 
+                p.playSound(target.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.8f);
             }
 
             case EMBER_STAFF -> {
